@@ -808,70 +808,77 @@
         </div>
 
         <div class="form-group">
-            <label for="vehicleModel">Gaari Model &amp; HP (Chote se Bade Tamam Pakistani Models):</label>
-            <select id="vehicleModel" onchange="calculateModelAverage()">
-                <option value="auto_default" data-era="Standard" data-base="4.30" data-drop="0.025">Auto Default (4.30 Tare Base)</option>
+            <label for="vehicleModel">Gaari Model &amp; HP (100 HP se 400+ HP Tamam Pakistani Models):</label>
+            <select id="vehicleModel" onchange="onVehicleModelChange()">
+                <option value="auto_default" data-era="Standard" data-tare="14" data-base="4.30" data-drop="0.025">Auto Default (4.30 Tare Base)</option>
 
-                <optgroup label="MINI / SHEHZORE / MAZDA / CANTER — Choti Gariyan">
-                    <option value="suzuki_mega_carry" data-era="Mini Loader" data-base="11.50" data-drop="0.350">Suzuki Mega Carry / Ravi Loader (1-1.5 Ton)</option>
-                    <option value="hyundai_shehzore" data-era="Shehzore" data-base="9.80" data-drop="0.220">Hyundai Shehzore H-100 / Kia Frontier (1.5-2.5 Ton)</option>
-                    <option value="jac_foton_mini" data-era="Mini Truck" data-base="8.50" data-drop="0.140">JAC X200 / Foton Forland / JMC (2-3.5 Ton)</option>
-                    <option value="mazda_t3500" data-era="Mazda" data-base="6.80" data-drop="0.075">Mazda T3500 / Titan / E4100 (115-140 HP)</option>
-                    <option value="mitsubishi_canter" data-era="Canter" data-base="6.60" data-drop="0.072">Mitsubishi Canter FE / FG / Rosa (130-160 HP)</option>
+                <optgroup label="MINI / CHOTI LOADER &amp; LIGHT (100 – 150 HP)">
+                    <option value="suzuki_mega_carry" data-era="Mini Loader" data-tare="1.1" data-base="11.50" data-drop="0.350">Suzuki Mega Carry / Ravi Loader (1-1.5 Ton)</option>
+                    <option value="foton_m290" data-era="Foton Light" data-tare="1.8" data-base="10.40" data-drop="0.240">Foton M290 / Miler Highlander (102-125 HP)</option>
+                    <option value="hyundai_shehzore" data-era="Shehzore" data-tare="1.7" data-base="9.80" data-drop="0.220">Hyundai Shehzore H-100 / Kia Frontier (1.5-2.5 Ton)</option>
+                    <option value="jmc_light" data-era="JMC Light" data-tare="2.2" data-base="8.90" data-drop="0.150">JMC Carrying / Light Cargo &amp; Dumper (115 HP)</option>
+                    <option value="jac_foton_mini" data-era="JAC/Foton Light" data-tare="2.5" data-base="8.50" data-drop="0.140">JAC X200 / N-Series / Foton Forland (115-150 HP)</option>
+                    <option value="master_3300_4100" data-era="Master Classic" data-tare="2.6" data-base="7.30" data-drop="0.085">Master 3300 / 4100 / Foton Ollin (115-140 HP)</option>
+                    <option value="mazda_t3500" data-era="Mazda Classic" data-tare="2.6" data-base="6.80" data-drop="0.075">Mazda T3500 / Titan / E4100 (115-140 HP)</option>
+                    <option value="mitsubishi_canter" data-era="Canter" data-tare="2.8" data-base="6.60" data-drop="0.072">Mitsubishi Canter FE / FG / Rosa (130-160 HP)</option>
+                    <option value="hino_300" data-era="Hino Light" data-tare="2.8" data-base="6.20" data-drop="0.065">Hino 300 / Dutro Mini Truck (130-150 HP)</option>
                 </optgroup>
 
-                <optgroup label="HINO — Purane se Naye &amp; Chote se Bade Models">
-                    <option value="hino_300" data-era="Hino Light" data-base="6.20" data-drop="0.065">Hino 300 / Dutro Mini Truck (130-150 HP)</option>
-                    <option value="hino_ff_fd_old" data-era="Hino Classic" data-base="5.15" data-drop="0.042">Hino FF / FD / KL Purana 6-Wheeler (175-210 HP)</option>
-                    <option value="hino_500_j08c" data-era="Hino Medium" data-base="4.85" data-drop="0.036">Hino 500 Ranger / FC / FG J08C-J08E (210-260 HP)</option>
-                    <option value="hino_500_fm2p" data-era="Hino 10-Wheeler" data-base="4.40" data-drop="0.028">Hino 500 FM2P / SG1J P11C 10-Wheeler (320-350 HP)</option>
-                    <option value="hino_super_dolphin" data-era="Hino Kabuli" data-base="4.15" data-drop="0.027">Hino Super Dolphin FS / SH Purana Kabuli (330-360 HP)</option>
-                    <option value="hino_profia_p11c" data-era="Hino Heavy" data-base="4.25" data-drop="0.026" selected>Hino Profia P11C Prime Mover (350-380 HP)</option>
-                    <option value="hino_700_e13c" data-era="Hino Super Heavy" data-base="3.95" data-drop="0.024">Hino Profia / 700 E13C Heavy (410-480 HP)</option>
+                <optgroup label="ISUZU — Purane Kabuli se Naye Models (130 – 400+ HP)">
+                    <option value="isuzu_elf" data-era="Isuzu Light" data-tare="3.6" data-base="6.30" data-drop="0.068">Isuzu ELF NPR71K / NQR / NPS (130-175 HP)</option>
+                    <option value="isuzu_frr_fsr" data-era="Isuzu Medium" data-tare="5.5" data-base="5.10" data-drop="0.040">Isuzu Forward FRR / FSR / JCR (190-240 HP)</option>
+                    <option value="isuzu_forward" data-era="Isuzu Medium+" data-tare="8.5" data-base="4.80" data-drop="0.035">Isuzu Forward FTR / FVR / FVZ 6HK1 (240-300 HP)</option>
+                    <option value="isuzu_810_cxz" data-era="Isuzu Kabuli" data-tare="13.5" data-base="4.05" data-drop="0.026">Isuzu 810 / CXZ / EXZ Purana Kabuli (320-360 HP)</option>
+                    <option value="isuzu_6uz1" data-era="Isuzu Heavy" data-tare="14.0" data-base="4.15" data-drop="0.025">Isuzu Giga 6UZ1 Prime Mover (350-380 HP)</option>
+                    <option value="isuzu_6wf1" data-era="Isuzu Heavy" data-tare="14.0" data-base="4.10" data-drop="0.025">Isuzu Giga 6WF1 Prime Mover (360-390 HP)</option>
+                    <option value="isuzu_6wg1" data-era="Isuzu 400+ HP" data-tare="15.0" data-base="3.95" data-drop="0.023">Isuzu Giga 6WG1 / CYZ52 Heavy (390-460 HP)</option>
                 </optgroup>
 
-                <optgroup label="ISUZU — Purane se Naye &amp; Chote se Bade Models">
-                    <option value="isuzu_elf" data-era="Isuzu Light" data-base="6.30" data-drop="0.068">Isuzu ELF NPR / NQR Shehzore-Plus (130-175 HP)</option>
-                    <option value="isuzu_frr_fsr" data-era="Isuzu Medium" data-base="5.10" data-drop="0.040">Isuzu Forward FRR / FSR / JCR (190-240 HP)</option>
-                    <option value="isuzu_forward" data-era="Isuzu Medium+" data-base="4.80" data-drop="0.035">Isuzu Forward FTR / FVR 6HK1 (240-300 HP)</option>
-                    <option value="isuzu_810_cxz" data-era="Isuzu Kabuli" data-base="4.05" data-drop="0.026">Isuzu 810 / CXZ / EXZ Purana Kabuli (320-360 HP)</option>
-                    <option value="isuzu_6uz1" data-era="Isuzu Heavy" data-base="4.15" data-drop="0.025">Isuzu Giga 6UZ1 Prime Mover (350-380 HP)</option>
-                    <option value="isuzu_6wf1" data-era="Isuzu Heavy" data-base="4.10" data-drop="0.025">Isuzu Giga 6WF1 Prime Mover (360-390 HP)</option>
-                    <option value="isuzu_6wg1" data-era="Isuzu Super Heavy" data-base="3.95" data-drop="0.023">Isuzu Giga 6WG1 / CYZ52 Heavy (390-460 HP)</option>
+                <optgroup label="HINO — Purane Adday se Naye Models (175 – 400+ HP)">
+                    <option value="hino_ff_fd_old" data-era="Hino Classic" data-tare="5.2" data-base="5.15" data-drop="0.042">Hino FF / FD / KL Purana 6-Wheeler (175-210 HP)</option>
+                    <option value="hino_500_j08c" data-era="Hino Medium" data-tare="8.5" data-base="4.85" data-drop="0.036">Hino 500 Ranger / FC / FG J05-J08E (190-260 HP)</option>
+                    <option value="hino_500_fm2p" data-era="Hino 10-Wheeler" data-tare="11.5" data-base="4.40" data-drop="0.028">Hino 500 FM2P / SG1J P11C 10-Wheeler (320-350 HP)</option>
+                    <option value="hino_super_dolphin" data-era="Hino Kabuli" data-tare="13.5" data-base="4.15" data-drop="0.027">Hino Super Dolphin FS / SH Purana Kabuli (330-360 HP)</option>
+                    <option value="hino_profia_p11c" data-era="Hino Heavy" data-tare="14.0" data-base="4.25" data-drop="0.026" selected>Hino Profia P11C Prime Mover (350-380 HP)</option>
+                    <option value="hino_700_e13c" data-era="Hino 400+ HP" data-tare="15.0" data-base="3.95" data-drop="0.024">Hino Profia / 700 E13C Heavy (400-480 HP)</option>
                 </optgroup>
 
-                <optgroup label="NISSAN / UD &amp; MITSUBISHI FUSO — Adday ke Mashhoor Models">
-                    <option value="nissan_cm_cp" data-era="Nissan Medium" data-base="4.75" data-drop="0.032">Nissan Condor CM / CP Series (210-260 HP)</option>
-                    <option value="nissan_311" data-era="Nissan Adday" data-base="4.65" data-drop="0.032">Nissan 311 Series PKD / CDA / PKC (230-280 HP)</option>
-                    <option value="nissan_411" data-era="Nissan Adday" data-base="4.60" data-drop="0.030">Nissan 411 Series PKD / CDA / Prime (250-320 HP)</option>
-                    <option value="nissan_cw520" data-era="Nissan 10-Wheeler" data-base="4.10" data-drop="0.026">Nissan CW520 / CW536 / CK450 (340-380 HP)</option>
-                    <option value="nissan_bigthumb_quon" data-era="Nissan Heavy" data-base="3.90" data-drop="0.024">Nissan Big Thumb / UD Quon GE13 (370-420 HP)</option>
-                    <option value="fuso_fighter" data-era="Fuso Medium" data-base="4.85" data-drop="0.035">Mitsubishi Fuso Fighter FK / FM (220-270 HP)</option>
-                    <option value="fuso_super_great" data-era="Fuso Heavy" data-base="4.05" data-drop="0.025">Mitsubishi Fuso The Great / Super Great 6D22-6D24 (330-400 HP)</option>
+                <optgroup label="NISSAN / UD &amp; MITSUBISHI FUSO (210 – 420 HP)">
+                    <option value="nissan_cm_cp" data-era="Nissan Medium" data-tare="6.5" data-base="4.75" data-drop="0.032">Nissan Condor CM / CP / PK Series (210-260 HP)</option>
+                    <option value="nissan_311" data-era="Nissan Adday" data-tare="7.5" data-base="4.65" data-drop="0.032">Nissan 311 Series PKD / CDA / PKC (230-280 HP)</option>
+                    <option value="ud_quester_280" data-era="UD Medium+" data-tare="9.5" data-base="4.55" data-drop="0.030">UD Quester GKE / CWE (280 HP)</option>
+                    <option value="nissan_411" data-era="Nissan Adday" data-tare="10.5" data-base="4.60" data-drop="0.030">Nissan 411 Series PKD / CDA / Prime (250-320 HP)</option>
+                    <option value="nissan_cw520" data-era="Nissan 10-Wheeler" data-tare="13.5" data-base="4.10" data-drop="0.026">Nissan CW520 / CW536 / CK450 (340-380 HP)</option>
+                    <option value="nissan_bigthumb_quon" data-era="Nissan 400 HP" data-tare="14.5" data-base="3.90" data-drop="0.024">Nissan Big Thumb / UD Quester GWE / Quon (370-420 HP)</option>
+                    <option value="fuso_fighter" data-era="Fuso Medium" data-tare="8.5" data-base="4.85" data-drop="0.035">Mitsubishi Fuso Fighter FK / FM / FN (220-270 HP)</option>
+                    <option value="fuso_super_great" data-era="Fuso Heavy" data-tare="14.0" data-base="4.05" data-drop="0.025">Mitsubishi Fuso The Great / Super Great 6D22-6D24 (330-400 HP)</option>
                 </optgroup>
 
-                <optgroup label="SINOTRUK (HOWO / SITRAK) — Chote se Bade Models">
-                    <option value="sino_light" data-era="Sinotruk Light" data-base="5.40" data-drop="0.048">Sinotruk HOWO Light / Hohan (160-240 HP)</option>
-                    <option value="sino_howo_336" data-era="Sinotruk Standard" data-base="4.20" data-drop="0.027">Sinotruk HOWO 336 HP (Prime Mover / Dumper)</option>
-                    <option value="sino_howo_371" data-era="Sinotruk Heavy" data-base="4.10" data-drop="0.025">Sinotruk HOWO 371 HP (Container / Trailer)</option>
-                    <option value="sino_howo_nx_a7" data-era="Sinotruk Heavy" data-base="4.05" data-drop="0.024">Sinotruk HOWO NX / A7 / T7H (380-420 HP)</option>
-                    <option value="sino_sitrak_c7h" data-era="Sinotruk Super Heavy" data-base="3.95" data-drop="0.023">Sinotruk SITRAK C7H / G7 (430-480 HP)</option>
+                <optgroup label="SINOTRUK HOWO / SITRAK — Chinese (160 – 480 HP)">
+                    <option value="sino_light" data-era="Sinotruk Light" data-tare="5.5" data-base="5.40" data-drop="0.048">Sinotruk HOWO Light / Hohan (160-240 HP)</option>
+                    <option value="sino_howo_336" data-era="HOWO 336" data-tare="13.8" data-base="4.20" data-drop="0.027">Sinotruk HOWO 336 HP (Prime Mover / Dumper)</option>
+                    <option value="sino_howo_371" data-era="HOWO 371" data-tare="14.2" data-base="4.10" data-drop="0.025">Sinotruk HOWO 371 HP (Container / Trailer)</option>
+                    <option value="sino_howo_nx_a7" data-era="HOWO 400 HP" data-tare="14.5" data-base="4.05" data-drop="0.024">Sinotruk HOWO NX / A7 / T7H (380-420 HP)</option>
+                    <option value="sino_sitrak_c7h" data-era="SITRAK 430+" data-tare="15.0" data-base="3.95" data-drop="0.023">Sinotruk SITRAK C7H / G7 (430-480 HP)</option>
                 </optgroup>
 
-                <optgroup label="FAW / SHACMAN / DONGFENG / JAC / FOTON — Chinese Heavy">
-                    <option value="faw_tiger_v" data-era="FAW Light" data-base="5.60" data-drop="0.052">FAW Tiger V / JK6 Light-Medium (140-220 HP)</option>
-                    <option value="faw_j5m" data-era="FAW Medium" data-base="4.40" data-drop="0.028">FAW J5M (220 / 280 HP)</option>
-                    <option value="faw_j5p" data-era="FAW Heavy" data-base="4.15" data-drop="0.025">FAW J5P / V2 / J6P (360 / 420 HP)</option>
-                    <option value="shacman_f3000" data-era="Shacman Heavy" data-base="4.08" data-drop="0.025">Shacman F2000 / F3000 / X3000 (340-430 HP)</option>
-                    <option value="dongfeng_kinland" data-era="Dongfeng Heavy" data-base="4.12" data-drop="0.025">Dongfeng Kinland / KX / Captain (340-420 HP)</option>
-                    <option value="jac_foton_heavy" data-era="JAC / Foton Heavy" data-base="4.10" data-drop="0.025">JAC Gallop K7 / Foton Auman EST-GTL (350-430 HP)</option>
+                <optgroup label="SHACMAN / FAW / DONGFENG / JAC / FOTON (140 – 430 HP)">
+                    <option value="faw_tiger_v" data-era="FAW Light" data-tare="3.8" data-base="5.60" data-drop="0.052">FAW Tiger V / JK6 Light-Medium (140-220 HP)</option>
+                    <option value="shacman_l3000" data-era="Shacman 240" data-tare="7.2" data-base="4.70" data-drop="0.034">Shacman L3000 Medium-Heavy (240 HP)</option>
+                    <option value="faw_j5m" data-era="FAW Medium" data-tare="8.8" data-base="4.40" data-drop="0.028">FAW J5M (220 / 280 HP)</option>
+                    <option value="shacman_h3000s" data-era="Shacman 270" data-tare="9.0" data-base="4.45" data-drop="0.029">Shacman H3000S / 6x4 Rigid (270 HP)</option>
+                    <option value="dongfeng_df280" data-era="Dongfeng 280" data-tare="9.2" data-base="4.42" data-drop="0.029">Dongfeng DF280 / DFL1250 6x4 (280 HP)</option>
+                    <option value="faw_j5p" data-era="FAW Heavy" data-tare="14.0" data-base="4.15" data-drop="0.025">FAW J5P / V2 / J6P / JH6 (350-420 HP)</option>
+                    <option value="shacman_f3000" data-era="Shacman Heavy" data-tare="14.2" data-base="4.08" data-drop="0.025">Shacman F2000 / F3000 / X3000 (340-430 HP)</option>
+                    <option value="dongfeng_kinland" data-era="Dongfeng Heavy" data-tare="14.0" data-base="4.12" data-drop="0.025">Dongfeng Kinland / KX / Captain (340-420 HP)</option>
+                    <option value="jac_foton_heavy" data-era="JAC/Foton Heavy" data-tare="14.0" data-base="4.10" data-drop="0.025">JAC Gallop K7 / Foton Auman EST-GTL (350-430 HP)</option>
                 </optgroup>
 
                 <optgroup label="BEDFORD / MERCEDES / VOLVO / SCANIA — Classic &amp; Euro">
-                    <option value="bedford_rocket" data-era="Bedford Classic" data-base="4.90" data-drop="0.038">Bedford Rocket / TJ Purana Adday Truck (120-140 HP)</option>
-                    <option value="mercedes_actros" data-era="Mercedes Euro" data-base="4.15" data-drop="0.023">Mercedes-Benz Actros / Axor (360-440 HP)</option>
-                    <option value="volvo_fh_fm" data-era="Volvo Euro" data-base="4.12" data-drop="0.023">Volvo FH12 / FM12 / FH440 (380-440 HP)</option>
-                    <option value="scania_r_p" data-era="Scania Euro" data-base="4.10" data-drop="0.023">Scania R420 / P380 / G410 (380-420 HP)</option>
+                    <option value="bedford_rocket" data-era="Bedford Classic" data-tare="4.5" data-base="4.90" data-drop="0.038">Bedford Rocket / TJ Purana Adday Truck (120-140 HP)</option>
+                    <option value="mercedes_actros" data-era="Mercedes Euro" data-tare="14.5" data-base="4.15" data-drop="0.023">Mercedes-Benz Actros / Axor (360-440 HP)</option>
+                    <option value="volvo_fh_fm" data-era="Volvo Euro" data-tare="14.5" data-base="4.12" data-drop="0.023">Volvo FH12 / FM12 / FH440 (380-440 HP)</option>
+                    <option value="scania_r_p" data-era="Scania Euro" data-tare="14.5" data-base="4.10" data-drop="0.023">Scania R420 / P380 / G410 (380-420 HP)</option>
                 </optgroup>
             </select>
         </div>
@@ -1204,7 +1211,7 @@
     <button class="btn-main" onclick="calculateFuel()">Generate Fuel &amp; Trip Slip</button>
 
     <div class="rtech-footer-badge" style="text-align:center;margin-top:14px;font-size:11.5px;color:#64748b;">
-        Software Powered by <strong style="color:#0f172a;">R TECH</strong> Solutions (v2.4)
+        Software Powered by <strong style="color:#0f172a;">R TECH</strong> Solutions (v2.5)
     </div>
 </div>
 
@@ -1675,6 +1682,26 @@
     function safeFloat(val, fallback) {
         const n = parseFloat(val);
         return Number.isFinite(n) ? n : fallback;
+    }
+
+    function onVehicleModelChange() {
+        const modelEl = document.getElementById("vehicleModel");
+        const tareEl = document.getElementById("tareWeight");
+        const grossEl = document.getElementById("grossWeight");
+        const opt = modelEl && modelEl.selectedIndex >= 0 ? modelEl.options[modelEl.selectedIndex] : null;
+        const defaultTare = safeFloat(opt?.dataset?.tare, NaN);
+
+        if (tareEl && Number.isFinite(defaultTare) && defaultTare > 0) {
+            const oldTare = safeFloat(tareEl.value, defaultTare);
+            const oldGross = safeFloat(grossEl?.value, oldTare);
+            const netLoad = Math.max(0, oldGross - oldTare);
+            tareEl.value = defaultTare;
+            if (grossEl) {
+                grossEl.value = Math.round((defaultTare + netLoad) * 10) / 10;
+            }
+            syncReturnTare();
+        }
+        calculateModelAverage();
     }
 
     function normalizeHubKey(name) {
