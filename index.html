@@ -159,6 +159,19 @@
         }
         .btn-mini-toggle:hover { background: #dbeafe; }
 
+        .osm-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #ecfeff;
+            color: #0e7490;
+            border: 1px solid #a5f3fc;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
         .row {
             display: flex;
             gap: 12px;
@@ -385,33 +398,53 @@
             color: #d9534f;
         }
 
-        /* Custom Autocomplete Suggestions Dropdown */
+        /* Custom Autocomplete Suggestions Dropdown (Local + OSM Nominatim) */
         .autocomplete-items {
             position: absolute;
-            border: 1px solid #d4d4d4;
+            border: 1px solid #cbd5e1;
             border-top: none;
             z-index: 99;
             top: 100%;
             left: 0;
             right: 0;
-            max-height: 190px;
+            max-height: 230px;
             overflow-y: auto;
             border-radius: 0 0 6px 6px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+            background-color: #fff;
         }
-        .autocomplete-items div {
-            padding: 9px 10px;
+        .autocomplete-items div.ac-item {
+            padding: 8px 10px;
             cursor: pointer;
             background-color: #fff;
             border-bottom: 1px solid #e2e8f0;
-            font-size: 13.5px;
-            color: #333;
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.35;
         }
-        .autocomplete-items div:hover,
+        .autocomplete-items div.ac-item:hover,
         .autocomplete-active {
             background-color: #ffeef0 !important;
             color: #d9534f !important;
             font-weight: 600;
+        }
+        .ac-section-tag {
+            padding: 4px 10px;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f1f5f9;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: default;
+        }
+        .ac-sub-addr {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 400;
+            margin-top: 1px;
         }
 
         /* Optional Boxes */
@@ -966,16 +999,17 @@
     <div class="step-card">
         <div class="step-card-header">
             <span class="step-badge"><span class="step-num">2</span> Route &amp; Faasla (KM)</span>
+            <span class="osm-live-pill" id="osmEngineBadge" title="OpenStreetMap Nominatim + OSRM Live Road Routing Active">🌐 OSM + OSRM Live</span>
         </div>
 
         <div class="row">
             <div class="col form-group autocomplete">
-                <label for="fromCity">Kahan Se (Origin / Port):</label>
-                <input type="text" id="fromCity" placeholder="Shehar, Adda ya Port..." value="Karachi" autocomplete="off" oninput="syncReturnDefaultCity(); autoCalculateDistance(); calculateModelAverage();">
+                <label for="fromCity">Kahan Se (Origin / Port / Village):</label>
+                <input type="text" id="fromCity" placeholder="Shehar, Adda, Village ya Factory..." value="Karachi" autocomplete="off" oninput="onLocationManualEdit('from'); syncReturnDefaultCity(); autoCalculateDistance(); calculateModelAverage();">
             </div>
             <div class="col form-group autocomplete">
                 <label for="toCity">Kahan Tak (Destination):</label>
-                <input type="text" id="toCity" placeholder="Shehar, Factory ya Border..." value="Faisalabad" autocomplete="off" oninput="syncReturnFromCity(); autoCalculateDistance(); calculateModelAverage();">
+                <input type="text" id="toCity" placeholder="Shehar, Factory, Town ya Border..." value="Faisalabad" autocomplete="off" oninput="onLocationManualEdit('to'); syncReturnFromCity(); autoCalculateDistance(); calculateModelAverage();">
             </div>
         </div>
 
@@ -999,7 +1033,7 @@
                 </div>
             </div>
         </div>
-        <div class="hint" id="distHint" style="margin-bottom:8px;">Shehar select karein ya +/- se bypass KM adjust karein.</div>
+        <div class="hint" id="distHint" style="margin-bottom:8px;">Koi bhi Pakistan ka shehar, town ya factory likhein (Live OSRM Road KM).</div>
 
         <!-- Motorway Entry & Exit Interchanges (Auto-hides on GT Road) -->
         <div class="row" id="outboundInterchangeRow">
@@ -1199,11 +1233,11 @@
             <div class="row">
                 <div class="col form-group autocomplete">
                     <label for="returnFromCity">Wapsi Kahan Se:</label>
-                    <input type="text" id="returnFromCity" placeholder="Shehar ya Factory..." autocomplete="off" oninput="autoCalculateReturnDistance(); calculateModelAverage();">
+                    <input type="text" id="returnFromCity" placeholder="Shehar ya Factory..." autocomplete="off" oninput="onLocationManualEdit('retFrom'); autoCalculateReturnDistance(); calculateModelAverage();">
                 </div>
                 <div class="col form-group autocomplete">
                     <label for="returnToCity">Wapsi Kahan Tak:</label>
-                    <input type="text" id="returnToCity" placeholder="Shehar ya Local point..." autocomplete="off" oninput="autoCalculateReturnDistance(); calculateModelAverage();">
+                    <input type="text" id="returnToCity" placeholder="Shehar ya Local point..." autocomplete="off" oninput="onLocationManualEdit('retTo'); autoCalculateReturnDistance(); calculateModelAverage();">
                 </div>
             </div>
 
@@ -1253,7 +1287,7 @@
     <button class="btn-main" onclick="calculateFuel()">Generate Fuel &amp; Trip Slip</button>
 
     <div class="rtech-footer-badge" style="text-align:center;margin-top:14px;font-size:11.5px;color:#64748b;">
-        Software Powered by <strong style="color:#0f172a;">R TECH</strong> Solutions (v2.6)
+        Software Powered by <strong style="color:#0f172a;">R TECH</strong> Solutions (v2.7 • OSM + OSRM)
     </div>
 </div>
 
@@ -1394,6 +1428,24 @@
     const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9gfE2jb7_BYIxm2cMRhFraejEo7X6o6xqpise5oY1hAabcWb35UDn_7i8SXWPcChq_04Qtd4Ycw5o/pub?gid=0&single=true&output=csv";
     const AUTH_STORAGE_KEY = "rtech_active_session_v1";
     const VEHICLE_PROFILES_KEY = "rtech_vehicle_profiles_v1";
+
+    // OpenStreetMap Nominatim + OSRM Endpoints & Caches
+    const NOMINATIM_SEARCH_URL = "https://nominatim.openstreetmap.org/search";
+    const OSRM_ROUTE_BASE_URL = "https://router.project-osrm.org/route/v1/driving";
+    const osmGeocodeCache = {};
+    const osrmRouteCache = {};
+    const selectedLocationCoords = {
+        from: null,
+        to: null,
+        retFrom: null,
+        retTo: null
+    };
+    const liveOsrmRoadSummaries = {
+        outbound: "",
+        returnTrip: ""
+    };
+    let outboundRouteReqSeq = 0;
+    let returnRouteReqSeq = 0;
 
     // Legacy model key migration map so previously saved vehicles stay compatible
     const LEGACY_MODEL_MAP = {
@@ -1591,7 +1643,7 @@
     let lastLoadedVehicleKey = "";
     let localTripCounter = 0;
 
-    // [lat, lon, elevationMeters] — Comprehensive Pakistan Ports, Industrial Zones, Towns, Adday & Borders
+    // [lat, lon, elevationMeters] — Fast Local Pakistan Ports, Industrial Zones, Towns, Adday & Borders
     const cityCoords = {
         // Karachi, Ports & Sindh Industrial Hubs
         "Karachi Port (KPT / Keamari)": [24.8472, 66.9794, 5],
@@ -1847,6 +1899,115 @@
         return Number.isFinite(n) ? n : fallback;
     }
 
+    function onLocationManualEdit(slotKey) {
+        if (slotKey && Object.prototype.hasOwnProperty.call(selectedLocationCoords, slotKey)) {
+            selectedLocationCoords[slotKey] = null;
+        }
+        if (slotKey === "from" || slotKey === "to") {
+            liveOsrmRoadSummaries.outbound = "";
+        } else if (slotKey === "retFrom" || slotKey === "retTo") {
+            liveOsrmRoadSummaries.returnTrip = "";
+        }
+    }
+
+    // OpenStreetMap Nominatim Search (Pakistan scoped + Cached)
+    async function searchNominatimPakistan(query, limit = 6) {
+        const clean = (query || "").trim();
+        if (clean.length < 3) return [];
+        const cacheKey = `${clean.toLowerCase()}|${limit}`;
+        if (osmGeocodeCache[cacheKey]) return osmGeocodeCache[cacheKey];
+
+        const url = `${NOMINATIM_SEARCH_URL}?format=jsonv2&countrycodes=pk&addressdetails=1&limit=${limit}&q=${encodeURIComponent(clean)}`;
+        const res = await fetch(url, {
+            headers: {
+                "Accept": "application/json",
+                "Accept-Language": "en"
+            }
+        });
+        if (!res.ok) throw new Error("Nominatim HTTP " + res.status);
+        const data = await res.json();
+
+        const mapped = (Array.isArray(data) ? data : []).map(item => {
+            const parts = (item.display_name || "").split(",").map(s => s.trim()).filter(Boolean);
+            const shortTitle = parts.slice(0, 2).join(", ") || item.name || clean;
+            const subArea = parts.slice(2, 4).join(", ");
+            return {
+                label: shortTitle,
+                sub: subArea || "Pakistan (OSM)",
+                fullDisplay: item.display_name || shortTitle,
+                coords: [parseFloat(item.lat), parseFloat(item.lon)]
+            };
+        }).filter(x => Number.isFinite(x.coords[0]) && Number.isFinite(x.coords[1]));
+
+        osmGeocodeCache[cacheKey] = mapped;
+        return mapped;
+    }
+
+    async function resolvePlaceCoords(name, presetCoords = null) {
+        if (presetCoords && Array.isArray(presetCoords) && presetCoords.length >= 2) {
+            return presetCoords;
+        }
+        const localCoords = findCityCoords(name);
+        if (localCoords) return localCoords;
+
+        const osmHits = await searchNominatimPakistan(name, 1);
+        if (osmHits.length > 0) return osmHits[0].coords;
+        return null;
+    }
+
+    // OSRM Live Driving Route (Real Road KM + Major Road Summary)
+    async function fetchOSRMRoute(coords1, coords2, routeType) {
+        if (!coords1 || !coords2) return null;
+        const excludeMW = routeType === "gt";
+        const key = `${coords1[0].toFixed(4)},${coords1[1].toFixed(4)}|${coords2[0].toFixed(4)},${coords2[1].toFixed(4)}|${excludeMW ? "no_mw" : "all"}`;
+        if (osrmRouteCache[key]) return osrmRouteCache[key];
+
+        const coordStr = `${coords1[1]},${coords1[0]};${coords2[1]},${coords2[0]}`;
+        const baseQuery = "overview=false&steps=true&alternatives=false";
+
+        async function queryOsrmUrl(extraParam) {
+            const url = `${OSRM_ROUTE_BASE_URL}/${coordStr}?${baseQuery}${extraParam}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("OSRM HTTP " + res.status);
+            const json = await res.json();
+            if (json.code !== "Ok" || !json.routes || !json.routes.length) {
+                throw new Error("OSRM No Route");
+            }
+            return json.routes[0];
+        }
+
+        let routeObj = null;
+        try {
+            routeObj = await queryOsrmUrl(excludeMW ? "&exclude=motorway" : "");
+        } catch (err) {
+            if (excludeMW) {
+                routeObj = await queryOsrmUrl("");
+            } else {
+                throw err;
+            }
+        }
+
+        const km = Math.max(1, Math.round(routeObj.distance / 1000));
+        const roadNames = [];
+        if (routeObj.legs && routeObj.legs[0] && Array.isArray(routeObj.legs[0].steps)) {
+            for (const st of routeObj.legs[0].steps) {
+                const refOrName = (st.ref || st.name || "").trim();
+                if (!refOrName || refOrName.length < 2) continue;
+                if (!roadNames.includes(refOrName)) {
+                    roadNames.push(refOrName);
+                }
+                if (roadNames.length >= 6) break;
+            }
+        }
+
+        const result = {
+            km,
+            roadSummary: roadNames.length > 0 ? roadNames.join(" → ") : ""
+        };
+        osrmRouteCache[key] = result;
+        return result;
+    }
+
     function onVehicleModelChange() {
         const modelEl = document.getElementById("vehicleModel");
         const tareEl = document.getElementById("tareWeight");
@@ -1948,7 +2109,7 @@
         return "Not Selected (N-5 / Local)";
     }
 
-    function getCorridorRouteDetail(fromName, toName, routeType, entryIC, exitIC) {
+    function getCorridorRouteDetail(fromName, toName, routeType, entryIC, exitIC, osrmRoadNote = "") {
         const f = (fromName || "").trim() || "Origin";
         const t = (toName || "").trim() || "Destination";
         const h1 = normalizeHubKey(f) || f.toLowerCase();
@@ -2027,10 +2188,17 @@
         }
 
         if (!basePath) {
-            if (routeType === "motorway") basePath = `${f} → Motorway Corridor → ${t}`;
-            else if (routeType === "mix") basePath = `${f} → Mix Highway / Bypass Corridor → ${t}`;
-            else if (routeType === "local") basePath = `${f} → Local Shifting → ${t}`;
-            else basePath = `${f} → GT / N-5 Highway Corridor → ${t}`;
+            if (osrmRoadNote) {
+                basePath = `${f} → [OSRM: ${osrmRoadNote}] → ${t}`;
+            } else if (routeType === "motorway") {
+                basePath = `${f} → Motorway Corridor → ${t}`;
+            } else if (routeType === "mix") {
+                basePath = `${f} → Mix Highway / Bypass Corridor → ${t}`;
+            } else if (routeType === "local") {
+                basePath = `${f} → Local Shifting → ${t}`;
+            } else {
+                basePath = `${f} → GT / N-5 Highway Corridor → ${t}`;
+            }
         }
 
         if (entryIC || exitIC) {
@@ -2150,7 +2318,7 @@
             const entry = exactCorridorKM[pair1] || exactCorridorKM[pair2];
             if (entry) {
                 const mode = effRoute === "motorway" ? "motorway" : (effRoute === "gt" ? "gt" : "mix");
-                return { km: entry[mode], isExact: true };
+                return { km: entry[mode], isExact: true, source: "Highway Table" };
             }
         }
 
@@ -2159,37 +2327,99 @@
         if (!c1 || !c2) return null;
 
         const straight = haversineKM(c1, c2);
-        if (straight < 1) return { km: 15, isExact: false };
+        if (straight < 1) return { km: 15, isExact: false, source: "Offline Estimate" };
 
         let factor = 1.24;
         if (effRoute === "motorway") factor = 1.19;
         else if (effRoute === "gt") factor = 1.28;
 
-        return { km: Math.max(10, Math.round(straight * factor)), isExact: false };
+        return { km: Math.max(10, Math.round(straight * factor)), isExact: false, source: "Offline Estimate" };
     }
 
-    function autoCalculateDistance() {
+    async function autoCalculateDistance() {
         const fromEl = document.getElementById("fromCity");
         const toEl = document.getElementById("toCity");
         const routeEl = document.getElementById("routeType");
         const distEl = document.getElementById("distanceKM");
         const hintEl = document.getElementById("distHint");
+        const badgeEl = document.getElementById("osmEngineBadge");
         if (!fromEl || !toEl || !routeEl || !distEl) return;
 
-        const res = estimateRoadKM(fromEl.value, toEl.value, routeEl.value);
-        if (res !== null) {
-            distEl.value = res.km;
+        const fromVal = fromEl.value.trim();
+        const toVal = toEl.value.trim();
+        const routeMode = routeEl.value;
+
+        // 1. Instant local lookup first
+        const localRes = estimateRoadKM(fromVal, toVal, routeMode);
+        if (localRes !== null) {
+            distEl.value = localRes.km;
             if (hintEl) {
-                const tag = res.isExact ? "Exact Highway KM" : "Andazan KM";
-                hintEl.textContent = `${tag}: ${res.km} KM (${fromEl.value} se ${toEl.value} tak) — +/- se adjust karein.`;
+                const tag = localRes.isExact ? "Exact Highway KM" : "Andazan KM";
+                hintEl.textContent = `${tag}: ${localRes.km} KM (${fromVal} se ${toVal} tak) — OSRM live check ho raha hai...`;
             }
+            calculateModelAverage();
         }
+
         if (document.getElementById("isReturn")?.checked) {
             autoCalculateReturnDistance();
         }
+
+        // 2. Live Nominatim + OSRM Road Routing
+        if (fromVal.length < 3 || toVal.length < 3) return;
+        const reqId = ++outboundRouteReqSeq;
+
+        if (badgeEl) badgeEl.textContent = "⏳ OSRM Routing...";
+        if (hintEl && localRes === null) {
+            hintEl.textContent = `🌐 OpenStreetMap + OSRM par "${fromVal} → ${toVal}" ka rasta dhoonda ja raha hai...`;
+        }
+
+        try {
+            const [c1, c2] = await Promise.all([
+                resolvePlaceCoords(fromVal, selectedLocationCoords.from),
+                resolvePlaceCoords(toVal, selectedLocationCoords.to)
+            ]);
+            if (reqId !== outboundRouteReqSeq) return;
+
+            if (!c1 || !c2) {
+                if (badgeEl) badgeEl.textContent = "🌐 OSM + OSRM Live";
+                if (hintEl && localRes === null) {
+                    hintEl.textContent = `Location nahi mili — seedha KM likh dein ya suggestion se select karein.`;
+                }
+                return;
+            }
+
+            selectedLocationCoords.from = c1;
+            selectedLocationCoords.to = c2;
+
+            const osrmData = await fetchOSRMRoute(c1, c2, routeMode);
+            if (reqId !== outboundRouteReqSeq) return;
+
+            if (osrmData && osrmData.km > 0) {
+                liveOsrmRoadSummaries.outbound = osrmData.roadSummary || "";
+                // Agar exact highway table match nahi tha ya user ne OSM location chuni hai to OSRM KM lagayein
+                if (!localRes || !localRes.isExact || routeMode === "gt") {
+                    distEl.value = osrmData.km;
+                }
+                if (hintEl) {
+                    const usedKm = distEl.value;
+                    const osrmNote = (Number(usedKm) !== osrmData.km)
+                        ? ` (OSRM Live Road: ${osrmData.km} KM)`
+                        : " (OSRM Live Road)";
+                    hintEl.textContent = `🛣️ ${usedKm} KM${osrmNote} — +/- se adjust karein.`;
+                }
+                calculateModelAverage();
+            }
+            if (badgeEl) badgeEl.textContent = "🌐 OSM + OSRM Live";
+        } catch (err) {
+            if (reqId !== outboundRouteReqSeq) return;
+            if (badgeEl) badgeEl.textContent = "📴 Offline Fallback";
+            if (hintEl && localRes !== null) {
+                hintEl.textContent = `${localRes.source}: ${localRes.km} KM (${fromVal} se ${toVal} tak).`;
+            }
+        }
     }
 
-    function autoCalculateReturnDistance() {
+    async function autoCalculateReturnDistance() {
         const retFromEl = document.getElementById("returnFromCity");
         const toEl = document.getElementById("toCity");
         const retToEl = document.getElementById("returnToCity");
@@ -2198,14 +2428,46 @@
         const retHintEl = document.getElementById("retDistHint");
         if (!retToEl || !retRouteEl || !retDistEl) return;
 
-        const originName = (retFromEl && retFromEl.value.trim()) ? retFromEl.value : (toEl ? toEl.value : "");
-        const res = estimateRoadKM(originName, retToEl.value, retRouteEl.value);
-        if (res !== null) {
-            retDistEl.value = res.km;
+        const originName = ((retFromEl && retFromEl.value.trim()) ? retFromEl.value : (toEl ? toEl.value : "")).trim();
+        const destName = retToEl.value.trim();
+        const routeMode = retRouteEl.value;
+
+        const localRes = estimateRoadKM(originName, destName, routeMode);
+        if (localRes !== null) {
+            retDistEl.value = localRes.km;
             if (retHintEl) {
-                const tag = res.isExact ? "Exact Highway KM" : "Andazan KM";
-                retHintEl.textContent = `${tag}: ${res.km} KM (${originName} se ${retToEl.value} tak).`;
+                const tag = localRes.isExact ? "Exact Highway KM" : "Andazan KM";
+                retHintEl.textContent = `${tag}: ${localRes.km} KM (${originName} se ${destName} tak).`;
             }
+            calculateModelAverage();
+        }
+
+        if (originName.length < 3 || destName.length < 3) return;
+        const reqId = ++returnRouteReqSeq;
+
+        try {
+            const [c1, c2] = await Promise.all([
+                resolvePlaceCoords(originName, selectedLocationCoords.retFrom || selectedLocationCoords.to),
+                resolvePlaceCoords(destName, selectedLocationCoords.retTo || selectedLocationCoords.from)
+            ]);
+            if (reqId !== returnRouteReqSeq || !c1 || !c2) return;
+
+            selectedLocationCoords.retFrom = c1;
+            selectedLocationCoords.retTo = c2;
+
+            const osrmData = await fetchOSRMRoute(c1, c2, routeMode);
+            if (reqId !== returnRouteReqSeq || !osrmData) return;
+
+            liveOsrmRoadSummaries.returnTrip = osrmData.roadSummary || "";
+            if (!localRes || !localRes.isExact || routeMode === "gt") {
+                retDistEl.value = osrmData.km;
+            }
+            if (retHintEl) {
+                retHintEl.textContent = `🛣️ OSRM Live Road: ${retDistEl.value} KM (${originName} se ${destName} tak).`;
+            }
+            calculateModelAverage();
+        } catch (err) {
+            // Silent fallback to local KM
         }
     }
 
@@ -2230,6 +2492,7 @@
         const toVal = document.getElementById("toCity")?.value || "";
         if (retFrom && toVal.trim()) {
             retFrom.value = toVal;
+            selectedLocationCoords.retFrom = selectedLocationCoords.to;
         }
     }
 
@@ -2238,6 +2501,7 @@
         const fromVal = document.getElementById("fromCity")?.value || "";
         if (retTo && !retTo.value.trim() && fromVal.trim()) {
             retTo.value = fromVal;
+            selectedLocationCoords.retTo = selectedLocationCoords.from;
         }
     }
 
@@ -2277,23 +2541,56 @@
         calculateModelAverage();
     }
 
-    function autoCalculateLocalCardKM(card) {
+    async function autoCalculateLocalCardKM(card, clearPresetSlot = true) {
         if (!card) return;
-        const fromVal = card.querySelector(".local-from")?.value || "";
-        const toVal = card.querySelector(".local-to")?.value || "";
+        const fromInput = card.querySelector(".local-from");
+        const toInput = card.querySelector(".local-to");
+        const fromVal = (fromInput?.value || "").trim();
+        const toVal = (toInput?.value || "").trim();
         const routeSel = card.querySelector(".local-route");
         const routeVal = routeSel?.value || "local";
         const kmEl = card.querySelector(".local-km");
         if (!kmEl) return;
 
-        const res = estimateRoadKM(fromVal, toVal, routeVal);
-        if (res !== null) {
-            kmEl.value = res.km;
-            if (res.km > 55 && routeSel && routeSel.value === "local") {
+        if (clearPresetSlot === "from" && fromInput) delete fromInput.dataset.osmCoords;
+        if (clearPresetSlot === "to" && toInput) delete toInput.dataset.osmCoords;
+
+        const localRes = estimateRoadKM(fromVal, toVal, routeVal);
+        if (localRes !== null) {
+            kmEl.value = localRes.km;
+            if (localRes.km > 55 && routeSel && routeSel.value === "local") {
                 routeSel.value = "mix";
             }
+            calculateModelAverage();
         }
-        calculateModelAverage();
+
+        if (fromVal.length < 3 || toVal.length < 3) return;
+        const reqSeq = (parseInt(card.dataset.reqSeq || "0", 10) + 1);
+        card.dataset.reqSeq = String(reqSeq);
+
+        try {
+            const presetFrom = fromInput?.dataset.osmCoords ? JSON.parse(fromInput.dataset.osmCoords) : null;
+            const presetTo = toInput?.dataset.osmCoords ? JSON.parse(toInput.dataset.osmCoords) : null;
+            const [c1, c2] = await Promise.all([
+                resolvePlaceCoords(fromVal, presetFrom),
+                resolvePlaceCoords(toVal, presetTo)
+            ]);
+            if (parseInt(card.dataset.reqSeq || "0", 10) !== reqSeq || !c1 || !c2) return;
+
+            const osrmData = await fetchOSRMRoute(c1, c2, routeSel?.value || routeVal);
+            if (parseInt(card.dataset.reqSeq || "0", 10) !== reqSeq || !osrmData) return;
+
+            card.dataset.osrmRoad = osrmData.roadSummary || "";
+            if (!localRes || !localRes.isExact) {
+                kmEl.value = osrmData.km;
+                if (osrmData.km > 55 && routeSel && routeSel.value === "local") {
+                    routeSel.value = "mix";
+                }
+            }
+            calculateModelAverage();
+        } catch (err) {
+            // Fallback to local estimate
+        }
     }
 
     function addLocalTripRow(fromDefault = "", toDefault = "", kmDefault = 25, grossDefault = "", routeDefault = "local") {
@@ -2321,11 +2618,11 @@
             <div class="row">
                 <div class="col form-group autocomplete" style="margin-bottom:8px;">
                     <label>Kahan Se:</label>
-                    <input type="text" id="${fromInputId}" class="local-from" value="${fromDefault}" placeholder="Maslan: Karachi ya Sukkur" autocomplete="off" oninput="autoCalculateLocalCardKM(this.closest('.local-trip-card'))">
+                    <input type="text" id="${fromInputId}" class="local-from" value="${fromDefault}" placeholder="Maslan: Karachi ya Sukkur" autocomplete="off" oninput="autoCalculateLocalCardKM(this.closest('.local-trip-card'), 'from')">
                 </div>
                 <div class="col form-group autocomplete" style="margin-bottom:8px;">
                     <label>Kahan Tak:</label>
-                    <input type="text" id="${toInputId}" class="local-to" value="${toDefault}" placeholder="Maslan: Quetta ya Hyderabad" autocomplete="off" oninput="autoCalculateLocalCardKM(this.closest('.local-trip-card'))">
+                    <input type="text" id="${toInputId}" class="local-to" value="${toDefault}" placeholder="Maslan: Quetta ya Hyderabad" autocomplete="off" oninput="autoCalculateLocalCardKM(this.closest('.local-trip-card'), 'to')">
                 </div>
             </div>
             <div class="row">
@@ -2345,7 +2642,7 @@
             <div class="row">
                 <div class="col form-group" style="margin-bottom:4px;">
                     <label>Rasta:</label>
-                    <select class="local-route" onchange="autoCalculateLocalCardKM(this.closest('.local-trip-card'))">
+                    <select class="local-route" onchange="autoCalculateLocalCardKM(this.closest('.local-trip-card'), false)">
                         <option value="local" ${routeDefault === "local" ? "selected" : ""}>Local City (Sheher ke Andar)</option>
                         <option value="mix" ${routeDefault === "mix" ? "selected" : ""}>Mix Route (Sheher-to-Sheher)</option>
                         <option value="gt" ${routeDefault === "gt" ? "selected" : ""}>GT Road / N-5</option>
@@ -2416,6 +2713,7 @@
             const exitIC = card.querySelector(".local-exit-ic")?.value || "";
             const gross = Math.max(tareTons, safeFloat(card.querySelector(".local-gross")?.value, tareTons));
             const netTons = Math.max(0, gross - tareTons);
+            const cardOsrmRoad = card.dataset.osrmRoad || "";
 
             const terrain = getTerrainAdjustment(fromVal, toVal, routeVal);
             const avg = hasCustomAvg ? customAvgVal : calcAutoKMPerL(gross, tareTons, routeVal, fromVal, toVal);
@@ -2423,7 +2721,7 @@
             const speed = getPakistanTrailerSpeed(routeVal, netTons, fromVal, toVal, isWeakEngine);
             const hours = (speed > 0 && km > 0) ? km / speed : 0;
             const icSummary = getInterchangeSummary(entryIC, exitIC);
-            const corridorDetail = getCorridorRouteDetail(fromVal, toVal, routeVal, entryIC, exitIC);
+            const corridorDetail = getCorridorRouteDetail(fromVal, toVal, routeVal, entryIC, exitIC, cardOsrmRoad);
 
             const noteEl = card.querySelector(".local-card-terrain-note");
             if (noteEl) {
@@ -2477,6 +2775,7 @@
             const toVal = document.getElementById("toCity")?.value || "";
             if (retFrom && !retFrom.value.trim() && toVal.trim()) {
                 retFrom.value = toVal;
+                selectedLocationCoords.retFrom = selectedLocationCoords.to;
             }
             syncReturnDefaultCity();
             syncReturnTare();
@@ -2490,6 +2789,7 @@
             if (retGrossEl && (!retGrossEl.value || safeFloat(retGrossEl.value, 0) === 0)) {
                 retGrossEl.value = tareVal;
             }
+            autoCalculateReturnDistance();
         }
     }
 
@@ -2859,7 +3159,7 @@
         const outTerrain = getTerrainAdjustment(fromCity, toCity, routeType);
         const outSpeed = getPakistanTrailerSpeed(routeType, outNetLoad, fromCity, toCity, profile.isWeak);
         const outHrs = outSpeed > 0 ? (outKM / outSpeed) : 0;
-        const routeDetailText = getCorridorRouteDetail(fromCity, toCity, routeType, entryIC, exitIC);
+        const routeDetailText = getCorridorRouteDetail(fromCity, toCity, routeType, entryIC, exitIC, liveOsrmRoadSummaries.outbound);
         const icSummary = getInterchangeSummary(entryIC, exitIC);
         const autoAvg = calcAutoKMPerL(grossTons, tareTons, routeType, fromCity, toCity);
         const customVal = safeFloat(customInput?.value, NaN);
@@ -2906,7 +3206,7 @@
                 const retAvg = hasCustom ? customVal : calcAutoKMPerL(retGross, tareTons, retRoute, retFromCity, retToCity);
                 returnPreviewNote = ` | <strong>Wapsi Avg:</strong> ${retAvg.toFixed(2)} KM/L`;
 
-                const retDetailText = getCorridorRouteDetail(retFromCity, retToCity, retRoute, retEntryIC, retExitIC);
+                const retDetailText = getCorridorRouteDetail(retFromCity, retToCity, retRoute, retEntryIC, retExitIC, liveOsrmRoadSummaries.returnTrip);
                 returnRoutePreviewHtml = `<br>🔄 <strong>Wapsi Route:</strong> ${retDetailText}`;
             }
 
@@ -2963,7 +3263,7 @@
 
         let routeDisplay = `${fromCity} → ${toCity}`;
         let icDisplay = getInterchangeSummary(entryIC, exitIC);
-        let routeDetailDisplay = getCorridorRouteDetail(fromCity, toCity, routeType, entryIC, exitIC);
+        let routeDetailDisplay = getCorridorRouteDetail(fromCity, toCity, routeType, entryIC, exitIC, liveOsrmRoadSummaries.outbound);
         let corridorDisplay = getRouteLabel(routeType);
         let weightDisplay = `${tareTons}T / ${grossTons}T (Net: ${outNetTons.toFixed(1)}T)`;
 
@@ -3023,7 +3323,7 @@
 
             const retIcSummary = getInterchangeSummary(retEntryIC, retExitIC);
             icDisplay = `Jaana (${icDisplay}) | Wapsi (${retIcSummary})`;
-            const retDetail = getCorridorRouteDetail(retFromCity, retToCity, retRouteType, retEntryIC, retExitIC);
+            const retDetail = getCorridorRouteDetail(retFromCity, retToCity, retRouteType, retEntryIC, retExitIC, liveOsrmRoadSummaries.returnTrip);
             routeDetailDisplay = `${routeDetailDisplay} | Wapsi: ${retDetail}`;
             corridorDisplay = `Out: ${getRouteLabel(routeType)}${hasActiveLocals ? ` + Extra` : ""} | Ret: ${getRouteLabel(retRouteType)}`;
             weightDisplay = `Out ${grossTons}T${hasActiveLocals ? ` + Extra` : ""} / Ret ${retGrossTons}T (Tare ${tareTons}T)`;
@@ -3136,10 +3436,43 @@
         const inp = document.getElementById(inputId);
         if (!inp) return;
         let currentFocus = -1;
+        let nominatimDebounceTimer = null;
+
+        function applyChosenPlace(labelText, coordsArr = null) {
+            inp.value = labelText;
+            closeAllAutocompleteLists();
+
+            if (isLocalField) {
+                if (coordsArr) inp.dataset.osmCoords = JSON.stringify(coordsArr);
+                else delete inp.dataset.osmCoords;
+                autoCalculateLocalCardKM(inp.closest(".local-trip-card"), false);
+            } else if (inputId === "fromCity") {
+                selectedLocationCoords.from = coordsArr;
+                liveOsrmRoadSummaries.outbound = "";
+                syncReturnDefaultCity();
+                autoCalculateDistance();
+            } else if (inputId === "toCity") {
+                selectedLocationCoords.to = coordsArr;
+                liveOsrmRoadSummaries.outbound = "";
+                syncReturnFromCity();
+                autoCalculateDistance();
+            } else if (inputId === "returnFromCity") {
+                selectedLocationCoords.retFrom = coordsArr;
+                liveOsrmRoadSummaries.returnTrip = "";
+                autoCalculateReturnDistance();
+            } else if (inputId === "returnToCity") {
+                selectedLocationCoords.retTo = coordsArr;
+                liveOsrmRoadSummaries.returnTrip = "";
+                autoCalculateReturnDistance();
+            }
+            calculateModelAverage();
+        }
 
         inp.addEventListener("input", function () {
-            const val = this.value.trim().toLowerCase();
+            const rawVal = this.value.trim();
+            const val = rawVal.toLowerCase();
             closeAllAutocompleteLists();
+            clearTimeout(nominatimDebounceTimer);
             currentFocus = -1;
             if (!val) return;
 
@@ -3148,34 +3481,61 @@
             listDiv.setAttribute("class", "autocomplete-items");
             this.parentNode.appendChild(listDiv);
 
-            const matches = cityNames.filter(c => c.toLowerCase().includes(val)).slice(0, 16);
-            matches.forEach(item => {
-                const itemDiv = document.createElement("div");
-                itemDiv.textContent = item;
-                itemDiv.addEventListener("click", function () {
-                    inp.value = item;
-                    closeAllAutocompleteLists();
-                    if (isLocalField) {
-                        autoCalculateLocalCardKM(inp.closest(".local-trip-card"));
-                    } else if (inputId === "fromCity") {
-                        syncReturnDefaultCity();
-                        autoCalculateDistance();
-                    } else if (inputId === "toCity") {
-                        syncReturnFromCity();
-                        autoCalculateDistance();
-                    } else if (inputId === "returnFromCity" || inputId === "returnToCity") {
-                        autoCalculateReturnDistance();
-                    }
-                    calculateModelAverage();
+            const localMatches = cityNames.filter(c => c.toLowerCase().includes(val)).slice(0, 8);
+            if (localMatches.length > 0) {
+                const secLocal = document.createElement("div");
+                secLocal.className = "ac-section-tag";
+                secLocal.textContent = "⚡ Saved Hubs & Cities";
+                listDiv.appendChild(secLocal);
+
+                localMatches.forEach(item => {
+                    const itemDiv = document.createElement("div");
+                    itemDiv.className = "ac-item";
+                    itemDiv.textContent = item;
+                    itemDiv.addEventListener("click", function () {
+                        const c = findCityCoords(item);
+                        applyChosenPlace(item, c);
+                    });
+                    listDiv.appendChild(itemDiv);
                 });
-                listDiv.appendChild(itemDiv);
-            });
+            }
+
+            if (rawVal.length >= 3) {
+                const loadingTag = document.createElement("div");
+                loadingTag.className = "ac-section-tag";
+                loadingTag.textContent = "🌐 OpenStreetMap Pakistan Search...";
+                listDiv.appendChild(loadingTag);
+
+                nominatimDebounceTimer = setTimeout(async () => {
+                    try {
+                        const osmResults = await searchNominatimPakistan(rawVal, 6);
+                        if (!document.body.contains(listDiv)) return;
+                        loadingTag.textContent = osmResults.length > 0
+                            ? "🌐 OpenStreetMap Pakistan Locations"
+                            : "🌐 OSM par mazeed result nahi mila";
+
+                        osmResults.forEach(hit => {
+                            const itemDiv = document.createElement("div");
+                            itemDiv.className = "ac-item";
+                            itemDiv.innerHTML = `📍 ${hit.label}<span class="ac-sub-addr">${hit.sub}</span>`;
+                            itemDiv.addEventListener("click", function () {
+                                applyChosenPlace(hit.label, hit.coords);
+                            });
+                            listDiv.appendChild(itemDiv);
+                        });
+                    } catch (e) {
+                        if (document.body.contains(loadingTag)) {
+                            loadingTag.textContent = "📴 Offline Mode (Sirf local list)";
+                        }
+                    }
+                }, 420);
+            }
         });
 
         inp.addEventListener("keydown", function (e) {
             const list = document.getElementById(this.id + "-autocomplete-list");
             if (!list) return;
-            const items = list.getElementsByTagName("div");
+            const items = list.getElementsByClassName("ac-item");
             if (e.keyCode === 40) {
                 currentFocus++;
                 addActive(items);
