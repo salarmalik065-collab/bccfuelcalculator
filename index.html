@@ -1144,7 +1144,7 @@
     <button class="btn-main" onclick="calculateFuel()">Generate Fuel &amp; Trip Slip</button>
 
     <div class="rtech-footer-badge" style="text-align:center;margin-top:14px;font-size:11.5px;color:#64748b;">
-        Software Powered by <strong style="color:#0f172a;">R TECH</strong> Solutions (v2.8 • Hardened + Cost Control)
+        Software Powered by <strong style="color:#0f172a;">R TECH</strong> Solutions (v2.8.1 • Patched)
     </div>
 </div>
 
@@ -1273,6 +1273,16 @@
         el.style.display = "block";
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { el.style.display = "none"; }, durationMs);
+    }
+
+    function writeStorageSafe(key, value) {
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch (e) {
+            showToast("Storage full hai — purani saved gaariyan delete karein.");
+            return false;
+        }
     }
 
     async function fetchWithTimeout(url, options = {}, timeoutMs = API_TIMEOUT_MS) {
@@ -1989,7 +1999,7 @@
         if (!key || key === "N/A" || key.length < 3) return;
         const profiles = getVehicleProfiles();
         profiles[key] = { displayNo: cleanDisplay, model: resolveModelKey(modelVal), condition: condVal, tare: tareTons, updatedAt: Date.now() };
-        localStorage.setItem(VEHICLE_PROFILES_KEY, JSON.stringify(profiles));
+        if (!writeStorageSafe(VEHICLE_PROFILES_KEY, JSON.stringify(profiles))) return;
         refreshSavedVehiclesUI(key);
         lastLoadedVehicleKey = key;
         const statusEl = document.getElementById("vehMemoryStatus");
@@ -2041,7 +2051,7 @@
         const labelNo = profiles[targetKey].displayNo || targetKey;
         if (!confirm(`Kya aap waqai gaari "${labelNo}" ko memory se delete karna chahte hain?`)) return;
         delete profiles[targetKey];
-        localStorage.setItem(VEHICLE_PROFILES_KEY, JSON.stringify(profiles));
+        if (!writeStorageSafe(VEHICLE_PROFILES_KEY, JSON.stringify(profiles))) return;
         refreshSavedVehiclesUI();
         if (lastLoadedVehicleKey === targetKey) lastLoadedVehicleKey = "";
         showToast(`${labelNo} delete ho gayi.`);
@@ -2076,7 +2086,7 @@
             };
             added++;
         });
-        localStorage.setItem(VEHICLE_PROFILES_KEY, JSON.stringify(profiles));
+        if (!writeStorageSafe(VEHICLE_PROFILES_KEY, JSON.stringify(profiles))) return;
         refreshSavedVehiclesUI();
         ta.value = "";
         toggleBulkAddPanel();
@@ -2119,7 +2129,7 @@
                     };
                     count++;
                 });
-                localStorage.setItem(VEHICLE_PROFILES_KEY, JSON.stringify(merged));
+                if (!writeStorageSafe(VEHICLE_PROFILES_KEY, JSON.stringify(merged))) return;
                 refreshSavedVehiclesUI();
                 showToast(`${count} gaariyan import ho gayi.`);
             } catch (e) { showToast("Invalid JSON backup file."); }
@@ -2282,6 +2292,8 @@
             const retFromCity = (document.getElementById("returnFromCity")?.value || toCity).trim() || toCity;
             const retToCity = (document.getElementById("returnToCity")?.value || fromCity).trim() || fromCity;
             const retRouteType = document.getElementById("returnRouteType")?.value || "mix";
+            const retEntryIC = document.getElementById("returnEntryInterchange")?.value || "";
+            const retExitIC = document.getElementById("returnExitInterchange")?.value || "";
             const retKM = Math.max(0, safeFloat(document.getElementById("returnDistanceKM")?.value, 0));
             const retGrossTons = Math.max(tareTons, safeFloat(document.getElementById("returnGrossWeight")?.value, tareTons));
             retAvg = hasCustomAvg ? customAvgVal : calcAutoKMPerL(retGrossTons, tareTons, retRouteType, retFromCity, retToCity);
@@ -2291,6 +2303,9 @@
             totalHours += retKM / getPakistanTrailerSpeed(retRouteType, Math.max(0, retGrossTons - tareTons), retFromCity, retToCity, profile.isWeak);
             routeDisplay = `${fromCity} → ${toCity} → ${retToCity}`;
             weightDisplay = `Out ${grossTons}T / Ret ${retGrossTons}T (Tare ${tareTons}T)`;
+            if (retEntryIC || retExitIC) {
+                icDisplay += ` | Wapsi: ${getInterchangeSummary(retEntryIC, retExitIC)}`;
+            }
         }
 
         const dieselCost = Math.round((totalLitres + gensetLitres) * dieselRate);
@@ -2400,6 +2415,7 @@
             if (!val) return;
             const listDiv = document.createElement("div");
             listDiv.className = "autocomplete-items";
+            listDiv.id = this.id + "-autocomplete-list";
             this.parentNode.appendChild(listDiv);
 
             const localMatches = cityNames.filter(c => c.toLowerCase().includes(val)).slice(0, 8);
@@ -2432,9 +2448,18 @@
         inp.addEventListener("keydown", function (e) {
             const items = document.getElementById(this.id + "-autocomplete-list")?.getElementsByClassName("ac-item");
             if (!items?.length) return;
-            if (e.keyCode === 40) { currentFocus = (currentFocus + 1) % items.length; items[currentFocus].classList.add("autocomplete-active"); }
-            else if (e.keyCode === 38) { currentFocus = (currentFocus - 1 + items.length) % items.length; items[currentFocus].classList.add("autocomplete-active"); }
-            else if (e.keyCode === 13 && currentFocus > -1) { e.preventDefault(); items[currentFocus].click(); }
+            if (e.keyCode === 40 || e.keyCode === 38) {
+                e.preventDefault();
+                currentFocus = e.keyCode === 40
+                    ? (currentFocus + 1) % items.length
+                    : (currentFocus - 1 + items.length) % items.length;
+                Array.from(items).forEach(el => el.classList.remove("autocomplete-active"));
+                items[currentFocus].classList.add("autocomplete-active");
+                items[currentFocus].scrollIntoView({ block: "nearest" });
+            } else if (e.keyCode === 13 && currentFocus > -1) {
+                e.preventDefault();
+                items[currentFocus].click();
+            }
         });
     }
 
@@ -2515,7 +2540,7 @@
             if (!matched) { errEl.textContent = "Ghalat Company Code ya PIN!"; errEl.style.display = "block"; return; }
             if (["inactive", "disabled", "blocked"].includes(matched.status)) { errEl.textContent = "Yeh Company Code inactive hai."; errEl.style.display = "block"; return; }
             if (isCompanyExpired(matched.expiry)) { errEl.textContent = `License (${matched.expiry}) expire ho chuka hai.`; errEl.style.display = "block"; return; }
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(matched));
+            writeStorageSafe(AUTH_STORAGE_KEY, JSON.stringify(matched));
             unlockSessionUI(matched);
         } catch (err) {
             errEl.textContent = "Error: " + (err.message || "Login mein masla aaya.");
@@ -2543,7 +2568,7 @@
 
     function closeAccountModal() { document.getElementById("bcc-pin-modal").style.display = "none"; }
     function lockBccNow() {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
+        try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
         closeAccountModal();
         document.getElementById("bcc-login-pin").value = "";
         document.getElementById("bcc-lock-overlay").style.display = "flex";
