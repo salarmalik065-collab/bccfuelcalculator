@@ -2577,10 +2577,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
         const masterIC = document.getElementById("entryInterchange");
-        if (masterIC) {
-            document.getElementById("returnEntryInterchange").innerHTML = masterIC.innerHTML;
-            document.getElementById("returnExitInterchange").innerHTML = masterIC.innerHTML;
-        }
+if (masterIC) {
+    document.getElementById("exitInterchange").innerHTML = masterIC.innerHTML;
+    document.getElementById("returnEntryInterchange").innerHTML = masterIC.innerHTML;
+    document.getElementById("returnExitInterchange").innerHTML = masterIC.innerHTML;
+}
         ["fromCity", "toCity", "returnFromCity", "returnToCity"].forEach(id => attachAutocomplete(id));
         syncInterchangeVisibility(); syncReturnInterchangeVisibility();
         syncReturnFromCity(); syncReturnDefaultCity(); syncReturnTare();
